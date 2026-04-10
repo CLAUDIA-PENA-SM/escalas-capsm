@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertidor | CAPSM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Colores modo claro */
+            --bg-body: #ffffff;
+            --bg-sidebar: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #000000;
+            --text-labels: #000000;
+            --text-name: #64748b;
+            --border-color: #e2e8f0;
+            --table-header: #1e293b;
+            --primary-blue: #0369a1; /* El azul de tu firma */
+            --accent-cyan: #0ea5e9;
+            --success-green: #10b981;
+            --print-purple: #6366f1;
+            --bg-counter: #1e293b;
+            --alert-bg: #fff7ed;
+            --alert-border: #fb923c;
+        }
+
+        [data-theme="dark"] {
+            /* Colores modo oscuro */
+            --bg-body: #0a0f1e;
+            --bg-sidebar: #1a2236;
+            --bg-card: #1a2236;
+            --text-main: #d1d5db;
+            --text-labels: #d1d5db;
+            --border-color: #334155;
+            --table-header: #070a14;
+            --primary-blue: #38bdf8;
+            --bg-counter: #f1f5f9;
+            --alert-bg: #2c2115;
+            --alert-border: #ea580c;
+        }
+
+        /* 🛡️ PROTECCIÓN: EVITAR SELECCIÓN DE TEXTO */
+        body { 
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            height: 100%; margin: 0; overflow: hidden; font-family: 'Inter', sans-serif; background-color: var(--bg-body); color: var(--text-main); transition: 0.3s;
+        }
+
+        header { 
+            height: 55px; padding: 0 25px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            background: var(--bg-body);
+        }
+        header h1 { font-size: 1.1rem; margin: 0; color: var(--primary-blue); font-weight: 800; text-transform: uppercase; }
+
+        .header-controls { display: flex; align-items: center; gap: 10px; }
+        .ui-select { background: var(--bg-card); border: 1.5px solid var(--border-color); padding: 4px 8px; border-radius: 20px; cursor: pointer; color: var(--text-main); font-size: 0.7rem; font-weight: 600; outline: none; }
+
+        .user-profile { display: flex; align-items: center; gap: 8px; }
+        .user-image { width: 35px; height: 35px; border-radius: 50%; border: 1.5px solid var(--accent-cyan); object-fit: cover; }
+        .author { font-size: 0.6rem; color: var(--text-name); font-weight: 700; text-align: right; text-transform: uppercase; line-height: 1.1; }
+
+        .main-container { display: flex; height: calc(100% - 57px); }
+        .sidebar { width: 220px; background-color: var(--bg-sidebar); padding: 12px; display: flex; flex-direction: column; border-right: 1px solid var(--border-color); flex-shrink: 0; }
+        .sidebar-content { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+        .field { margin-bottom: 8px; width: 85%; }
+        .field label { display: block; font-size: 0.65rem; font-weight: 600; color: var(--text-labels); margin-bottom: 3px; text-transform: uppercase; text-align: center; }
+
+        .sidebar .field input, .sidebar .field select { width: 100%; padding: 5px; border: 1.5px solid var(--border-color); border-radius: 5px; font-size: 0.8rem; background: var(--bg-card); color: var(--text-main); font-weight: 600; box-sizing: border-box; text-align: center; }
+
+        #tTitle { background-color: var(--alert-bg); border-color: var(--alert-border); color: #ea580c; transition: 0.3s; }
+        #tTitle:focus, #tTitle:not(:placeholder-shown) { background-color: var(--bg-card); border-color: var(--border-color); color: var(--text-main); }
+
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { opacity: 1 !important; display: block !important; }
+
+        .btn { padding: 8px; border: none; border-radius: 6px; font-weight: 800; cursor: pointer; transition: 0.3s; font-size: 0.7rem; width: 85%; color: white; margin-top: 5px; text-transform: uppercase; }
+        .btn-gen { background-color: var(--accent-cyan); box-shadow: 0 3px 0 #075985; }
+        .btn-print { background-color: var(--print-purple); box-shadow: 0 3px 0 #4338ca; }
+        .btn-excel { background-color: var(--success-green); box-shadow: 0 3px 0 #065f46; }
+
+        .results-view { flex-grow: 1; padding: 20px; display: flex; flex-wrap: wrap; gap: 15px; overflow-y: auto; background-color: var(--bg-body); align-content: flex-start; }
+        
+        #print-title-area { 
+            width: 100%; font-size: 1.5rem; font-weight: 800; color: var(--primary-blue); 
+            margin-bottom: 20px; text-transform: uppercase; text-align: center; 
+            border-bottom: 3px solid var(--accent-cyan); padding-bottom: 10px; 
+            display: block;
+        }
+        .title-pending { opacity: 0.2; color: var(--text-name); }
+
+        .table-card { background: var(--bg-card); border: 1.5px solid var(--table-header); border-radius: 6px; min-width: 110px; height: fit-content; box-shadow: 4px 4px 0px rgba(0,0,0,0.1); }
+        table { border-collapse: collapse; width: 100%; font-size: 0.75rem; }
+        th { background: var(--table-header); color: #ffffff; padding: 5px; font-size: 0.65rem; }
+        td { padding: 4px; text-align: center; border-bottom: 1px solid var(--border-color); font-weight: 700; }
+        
+        .nota-fail { color: #f87171; }
+        .nota-pass { color: var(--accent-cyan); }
+
+        .visitor-anchor { position: fixed; bottom: 15px; right: 20px; z-index: 100; }
+        .visitor-badge { background: var(--bg-counter); padding: 6px 12px; border-radius: 8px; font-size: 0.65rem; font-weight: 800; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .visitor-badge img { height: 14px; }
+        body:not([data-theme="dark"]) .visitor-badge img { filter: invert(1); }
+
+        /* Estilo para tu firma en la pantalla */
+        #final-signature {
+            color: var(--primary-blue);
+            font-weight: 800;
+            font-size: 0.8rem;
+            margin-top: auto;
+            text-align: center;
+        }
+
+        /* CONFIGURACIÓN DE IMPRESIÓN CON PROTECCIÓN CAPSM */
+        @media print {
+            header, .sidebar, .visitor-anchor, #theme-toggle, #lang-select { display: none !important; }
+            .main-container { height: auto; display: block; overflow: visible; }
+            .results-view { display: block; overflow: visible; padding: 0; }
+            #print-title-area { display: block !important; color: black !important; border-bottom: 2px solid black !important; }
+            
+            /* 🛡️ PROTECCIÓN: MARCA DE AGUA EN IMPRESIÓN */
+            body::after { 
+                content: "CREADO POR CAPSM - PROPIEDAD INTELECTUAL RESERVADA"; 
+                position: fixed; bottom: 10px; right: 20px; font-size: 8px; color: #ccc;
+            }
+            .title-pending { display: none !important; }
+            .table-card { break-inside: avoid; display: inline-block; margin: 5px; border: 1px solid #000 !important; box-shadow: none !important; }
+            td, th { color: black !important; border: 1px solid #000 !important; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<header>
+    <h1 id="app-name">CONVERTIDOR: PUNTAJE-NOTA</h1>
+    <div class="header-controls">
+        <select id="lang-select" class="ui-select" onchange="changeLang()">
+            <option value="es" selected>🇪🇸 ESP</option>
+            <option value="en">🇺🇸 ENG</option>
+        </select>
+        <button id="theme-toggle" class="ui-select">🌙 MODO OSCURO</button>
+        <div class="user-profile">
+            <img src="claudia.png" class="user-image" alt="Claudia">
+            <div class="author">
+                CLAUDIA PEÑA SAN MARTÍN<br>
+                <span id="sub-author" style="font-weight: 500; font-size: 0.5rem;">ESTÁNDAR ACADÉMICO 2026</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="main-container">
+    <aside class="sidebar">
+        <div class="sidebar-content">
+            <div class="field"><label id="l-pmax">Puntaje Máximo</label><input type="number" id="pMax" value="100.0"></div>
+            <div class="field"><label id="l-exi">Exigencia (%)</label><input type="number" id="exigencia" value="51"></div>
+            <div class="field"><label id="l-nmin">Nota Mínima</label><input type="number" id="nMin" value="1.0" step="0.1"></div>
+            <div class="field"><label id="l-nmax">Nota Máxima</label><input type="number" id="nMax" value="7.0" step="0.1"></div>
+            <div class="field"><label id="l-napr">Nota Aprobación</label><input type="number" id="nApr" value="4.0" step="0.1"></div>
+            <div class="field">
+                <label id="l-inc">Incremento</label>
+                <select id="incremento">
+                    <option value="1.0" selected>1.0</option>
+                    <option value="0.5">0.5</option>
+                    <option value="0.1">0.1</option>
+                </select>
+            </div>
+            <div class="field"><label id="l-title">Título de Tabla</label>
+                <input type="text" id="tTitle" placeholder="ESCRIBA AQUÍ EL NOMBRE..." oninput="generar()">
+            </div>
+
+            <button class="btn btn-gen" id="b-gen" onclick="generar()">Convertir</button>
+            <button class="btn btn-print" id="b-print" onclick="prepararImpresion()">Imprimir</button>
+            <button class="btn btn-excel" id="b-excel" onclick="exportar()">Excel</button>
+        </div>
+        <div id="final-signature">Creado por CAPSM.</div>
+        <div style="font-size:0.55rem; text-align:center; opacity:0.6; margin-top:5px;">© 2026 CAPSM</div>
+    </aside>
+
+    <main class="results-view" id="grid">
+        <div id="print-title-area"></div>
+        <div id="tables-container" style="display: flex; flex-wrap: wrap; gap: 15px;"></div>
+    </main>
+</div>
+
+<div class="visitor-anchor">
+    <div class="visitor-badge">
+        <span id="v-text">VISITAS</span>: <img src="https://visit-counter.vercel.app/content?page=claudia_pena_capsm_v5_final" alt="v">
+    </div>
+</div>
+
+<script>
+    const translations = {
+        es: {
+            appName: "CONVERTIDOR: PUNTAJE-NOTA",
+            subAuthor: "ESTÁNDAR ACADÉMICO 2026",
+            lPmax: "Puntaje Máximo",
+            lExi: "Exigencia (%)",
+            lNmin: "Nota Mínima",
+            lNmax: "Nota Máxima",
+            lNapr: "Nota Aprobación",
+            lInc: "Incremento",
+            lTitle: "Título de Tabla",
+            bGen: "Convertir",
+            bPrint: "Imprimir",
+            bExcel: "Excel",
+            vText: "VISITAS",
+            themeDark: "🌙 MODO OSCURO",
+            themeLight: "☀️ MODO CLARO",
+            pts: "PTS",
+            nota: "NOTA",
+            placeholder: "ESCRIBA AQUÍ EL NOMBRE...",
+            waiting: "ESPERANDO NOMBRE DE EVALUACIÓN...",
+            created: "Creado por CAPSM."
+        },
+        en: {
+            appName: "SCORE-GRADE CONVERTER",
+            subAuthor: "ACADEMIC STANDARD 2026",
+            lPmax: "Maximum Score",
+            lExi: "Requirement (%)",
+            lNmin: "Minimum Grade",
+            lNmax: "Maximum Grade",
+            lNapr: "Passing Grade",
+            lInc: "Increment",
+            lTitle: "Table Title",
+            bGen: "Convert",
+            bPrint: "Print",
+            bExcel: "Excel",
+            vText: "VISITS",
+            themeDark: "🌙 DARK MODE",
+            themeLight: "☀️ LIGHT MODE",
+            pts: "PTS",
+            nota: "GRADE",
+            placeholder: "WRITE NAME HERE...",
+            waiting: "AWAITING EVALUATION NAME...",
+            created: "Created by CAPSM."
+        }
+    };
+
+    function changeLang() {
+        const lang = document.getElementById('lang-select').value;
+        const t = translations[lang];
+        document.getElementById('app-name').innerText = t.appName;
+        document.getElementById('sub-author').innerText = t.subAuthor;
+        document.getElementById('l-pmax').innerText = t.lPmax;
+        document.getElementById('l-exi').innerText = t.lExi;
+        document.getElementById('l-nmin').innerText = t.lNmin;
+        document.getElementById('l-nmax').innerText = t.lNmax;
+        document.getElementById('l-napr').innerText = t.lNapr;
+        document.getElementById('l-inc').innerText = t.lInc;
+        document.getElementById('l-title').innerText = t.lTitle;
+        document.getElementById('b-gen').innerText = t.bGen;
+        document.getElementById('b-print').innerText = t.bPrint;
+        document.getElementById('b-excel').innerText = t.bExcel;
+        document.getElementById('v-text').innerText = t.vText;
+        document.getElementById('tTitle').placeholder = t.placeholder;
+        document.getElementById('final-signature').innerText = t.created; // Traducir la firma
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        document.getElementById('theme-toggle').innerText = isDark ? t.themeLight : t.themeDark;
+        generar(); 
+    }
+
+    function generar() {
+        const pMax = parseFloat(document.getElementById('pMax').value);
+        const exi = parseFloat(document.getElementById('exigencia').value) / 100;
+        const nMin = parseFloat(document.getElementById('nMin').value);
+        const nMax = parseFloat(document.getElementById('nMax').value);
+        const nApr = parseFloat(document.getElementById('nApr').value);
+        const inc = parseFloat(document.getElementById('incremento').value);
+        const titleInput = document.getElementById('tTitle');
+        const lang = document.getElementById('lang-select').value;
+        const t = translations[lang];
+
+        const printTitleArea = document.getElementById('print-title-area');
+        const container = document.getElementById('tables-container');
+        
+        if(titleInput.value.trim() !== "") {
+            printTitleArea.innerText = titleInput.value;
+            printTitleArea.classList.remove('title-pending');
+        } else {
+            printTitleArea.innerText = t.waiting;
+            printTitleArea.classList.add('title-pending');
+        }
+
+        container.innerHTML = '';
+        const pCorte = pMax * exi;
+        let htmlContent = `<div class="table-card"><table><tr><th>${t.pts}</th><th>${t.nota}</th></tr>`;
+        let contador = 0;
+
+        for (let p = pMax; p >= 0; p = Math.round((p - inc) * 100) / 100) {
+            let nota = (p >= pCorte) ? (nMax - nApr) * (p - pCorte) / (pMax - pCorte) + nApr : (nApr - nMin) * (p / pCorte) + nMin;
+            nota = Math.max(nMin, Math.round(nota * 10) / 10);
+            htmlContent += `<tr><td>${p.toFixed(1)}</td><td class="${nota < nApr ? 'nota-fail' : 'nota-pass'}">${nota.toFixed(1)}</td></tr>`;
+            contador++;
+            if (contador % 18 === 0 && p > 0) htmlContent += `</table></div><div class="table-card"><table><tr><th>${t.pts}</th><th>${t.nota}</th></tr>`;
+        }
+        container.innerHTML = htmlContent + '</table></div>';
+    }
+
+    function prepararImpresion() {
+        const titleInput = document.getElementById('tTitle');
+        if(titleInput.value.trim() === "") {
+            alert("Por favor, ingrese un título antes de imprimir.");
+            return;
+        }
+        window.print();
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.body.getAttribute('data-theme') === 'dark';
+        const lang = document.getElementById('lang-select').value;
+        document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        document.getElementById('theme-toggle').innerText = isDark ? translations[lang].themeDark : translations[lang].themeLight;
+    });
+
+    function exportar() {
+        const titleText = document.getElementById('tTitle').value;
+        let csv = titleText ? titleText + "\n\n" : "";
+        csv += "Puntaje;Nota\n";
+        document.querySelectorAll('.table-card tr').forEach(tr => {
+            const td = tr.querySelectorAll('td');
+            if(td.length) csv += `${td[0].innerText};${td[1].innerText}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "Convertidor_CAPSM.csv";
+        a.click();
+    }
+    window.onload = generar;
+</script>
+</body>
+</html>
