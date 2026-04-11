@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Convertidor | CAPSM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul-primario: #0369a1;
+            --bg-body: #f8fafc;
+            --bg-sidebar: #ffffff;
+            --texto: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-body);
+            color: var(--texto);
+        }
+
+        /* Ajuste para PC */
+        @media (min-width: 900px) {
+            body { flex-direction: row; }
+        }
+
+        .sidebar {
+            width: 100%;
+            background-color: var(--bg-sidebar);
+            padding: 20px;
+            box-sizing: border-box;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        @media (min-width: 900px) {
+            .sidebar { width: 320px; height: 100vh; position: sticky; top: 0; border-bottom: none; border-right: 2px solid #e2e8f0; }
+        }
+
+        .perfil {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .perfil img {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: 2px solid var(--azul-primario);
+            object-fit: cover;
+        }
+
+        .grupo-input { margin-bottom: 15px; }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 16px; /* Evita zoom en iPhone */
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--azul-primario);
+            color: white;
+            font-weight: 800;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .main {
+            flex: 1;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .tabla-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #0f172a;
+            color: white;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #f1f5f9;
+            font-weight: 600;
+        }
+
+        .aprobado { color: #0369a1; }
+        .reprobado { color: #e11d48; }
+
+        .firma {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="perfil">
+            <img src="claudia.png" alt="Claudia">
+            <div>
+                <div style="font-weight:800; font-size:16px;">ESCALA DE NOTAS</div>
+                <div style="font-size:12px; color:var(--azul-primario);">CAPSM Pro Móvil</div>
+            </div>
+        </div>
+
+        <div class="grupo-input">
+            <label>Puntaje Máximo</label>
+            <input type="number" id="maximo" value="100" oninput="calcular()">
+        </div>
+
+        <div class="grupo-input">
+            <label>Exigencia (%)</label>
+            <input type="number" id="exigencia" value="60" oninput="calcular()">
+        </div>
+
+        <button onclick="window.print()">Imprimir / Guardar PDF</button>
+
+        <div class="firma">DESARROLLADO POR CAPSM © 2026</div>
+    </div>
+
+    <div class="main">
+        <div class="tabla-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>PTOS</th>
+                        <th>NOTA</th>
+                    </tr>
+                </thead>
+                <tbody id="resultado"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function calcular() {
+            const max = parseFloat(document.getElementById('maximo').value);
+            const exi = parseFloat(document.getElementById('exigencia').value) / 100;
+            const tabla = document.getElementById('resultado');
+            tabla.innerHTML = "";
+
+            const corte = max * exi;
+
+            for (let i = max; i >= 0; i--) {
+                let nota;
+                if (i >= corte) {
+                    nota = (3 / (max - corte)) * (i - corte) + 4;
+                } else {
+                    nota = (3 / corte) * i + 1;
+                }
+                
+                nota = Math.max(1, Math.min(7, nota)).toFixed(1);
+                
+                const fila = `<tr>
+                    <td>${i}</td>
+                    <td class="${nota >= 4 ? 'aprobado' : 'reprobado'}">${nota}</td>
+                </tr>`;
+                tabla.innerHTML += fila;
+            }
+        }
+        window.onload = calcular;
+    </script>
+</body>
+</html>
